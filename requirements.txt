@@ -1,0 +1,32 @@
+# EquityInsight Dependencies
+# Python 3.12+ required
+
+# Core AI/ML frameworks
+langchain==0.1.20
+langchain-google-genai==1.0.4
+langchain-core==0.1.52
+pydantic==2.10.4
+
+# Financial data and APIs
+yfinance==0.2.50
+newsapi-python==0.2.7
+
+# Vector store and embeddings
+chromadb==0.5.23
+sentence-transformers==3.3.1
+
+# Text processing
+langchain-text-splitters==0.0.1
+
+# Testing
+pytest==8.3.4
+pytest-cov==6.0.0
+hypothesis==6.122.3
+
+# Development tools
+black==24.10.0
+mypy==1.14.0
+ruff==0.8.4
+
+# Utilities
+python-dotenv==1.0.1

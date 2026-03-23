@@ -1,0 +1,86 @@
+graph TB
+    subgraph CLI["CLI Entry Point"]
+        MAIN["main.py<br/>Parse args, load config,<br/>setup logging"]
+    end
+
+    subgraph CONFIG["Configuration"]
+        CFG["agent/config.py<br/>Load .env, CLI overrides"]
+        MODELS["agent/models.py<br/>Pydantic v2 data models:<br/>SystemConfig, FinancialData,<br/>SentimentData, EvaluationMetrics"]
+    end
+
+    subgraph ORCHESTRATOR["State Machine Orchestrator"]
+        ORC["agent/orchestrator.py<br/>Plan → Act → Reflect → Complete"]
+        PLANNING["PLANNING<br/>Validate ticker input"]
+        ACTING["ACTING<br/>Execute research"]
+        REFLECTING["REFLECTING<br/>Analysis + Audit + Final"]
+        COMPLETED["COMPLETED<br/>Validate disclaimer,<br/>return results"]
+        PLANNING --> ACTING --> REFLECTING --> COMPLETED
+    end
+
+    subgraph AGENTS["Multi-Agent System (agent/critic.py)"]
+        AF["AgentFactory<br/>Creates agents, manages LLM"]
+        RESEARCHER["Researcher Agent<br/>Gathers data from all tools"]
+        ANALYST["Analyst Agent<br/>Synthesizes research into insights"]
+        AUDITOR["Skeptical Auditor Agent<br/>Critiques analysis for flaws"]
+        FINAL["Final Analyst Agent<br/>Produces corrected analysis<br/>with mandatory disclaimer"]
+        RESEARCHER --> ANALYST --> AUDITOR --> FINAL
+    end
+
+    subgraph PROMPTS["Prompt Management"]
+        PM["agent/prompts.py<br/>Versioned PromptTemplate system<br/>with placeholder validation"]
+    end
+
+    subgraph TOOLS["External Tool Layer"]
+        FE["tools/finance_engine.py<br/>yfinance API<br/>OHLCV + RSI14 calculation"]
+        SE["tools/sentiment_engine.py<br/>NewsAPI client<br/>Keyword sentiment scoring<br/>Mock fallback"]
+        VS["tools/vector_store.py<br/>ChromaDB + sentence-transformers<br/>RAG knowledge retrieval"]
+    end
+
+    subgraph EVAL["Evaluation Framework"]
+        BR["eval/benchmark_runner.py<br/>Single & batch evaluation"]
+        MET["eval/metrics.py<br/>Faithfulness, Tool Accuracy,<br/>Reflection Gain"]
+    end
+
+    subgraph EXTERNAL["External Services"]
+        GEMINI["Google Gemini API<br/>(LLM)"]
+        YFINANCE["Yahoo Finance<br/>(Market Data)"]
+        NEWSAPI["NewsAPI<br/>(News Articles)"]
+        CHROMA["ChromaDB<br/>(Vector Storage)"]
+    end
+
+    MAIN --> CFG
+    CFG --> MODELS
+    MAIN --> ORC
+    ORC --> AF
+    AF --> RESEARCHER
+    AF --> ANALYST
+    AF --> AUDITOR
+    AF --> FINAL
+    AF --> PM
+    RESEARCHER --> FE
+    RESEARCHER --> SE
+    RESEARCHER --> VS
+    FE --> YFINANCE
+    SE --> NEWSAPI
+    VS --> CHROMA
+    AF -.->|LangChain| GEMINI
+    MAIN -.->|--eval-mode| BR
+    BR --> MET
+
+    classDef cli fill:#4A90D9,stroke:#2C5F8A,color:#fff
+    classDef config fill:#7B68EE,stroke:#5A4FCF,color:#fff
+    classDef orch fill:#E67E22,stroke:#BA6518,color:#fff
+    classDef agent fill:#2ECC71,stroke:#1FA855,color:#fff
+    classDef tool fill:#F39C12,stroke:#C87F0A,color:#fff
+    classDef eval fill:#9B59B6,stroke:#7D3C98,color:#fff
+    classDef external fill:#95A5A6,stroke:#717D7E,color:#fff
+    classDef prompt fill:#1ABC9C,stroke:#148F77,color:#fff
+
+    class MAIN cli
+    class CFG,MODELS config
+    class ORC,PLANNING,ACTING,REFLECTING,COMPLETED orch
+    class AF,RESEARCHER,ANALYST,AUDITOR,FINAL agent
+    class PM prompt
+    class FE,SE,VS tool
+    class BR,MET eval
+    class GEMINI,YFINANCE,NEWSAPI,CHROMA external
